@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Learning Portal & Module Hub</title>
+    <!-- Tailwind CSS for modern responsive styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Custom scrollbar for sleeker UI */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Header / Navigation -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo/Title -->
+                <div class="flex items-center gap-3">
+                    <div class="bg-blue-600 text-white p-2 rounded-lg shadow-md shadow-blue-200">
+                        <i data-lucide="graduation-cap" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-lg font-bold text-slate-900 tracking-tight">EduNexus</h1>
+                        <p class="text-xs text-slate-500 font-medium">Student Module Portal</p>
+                    </div>
+                </div>
+
+                <!-- Live stats / Progress -->
+                <div class="hidden md:flex items-center gap-6">
+                    <div class="text-right">
+                        <span class="text-xs text-slate-500 block">Overall Progress</span>
+                        <div class="flex items-center gap-2 mt-0.5">
+                            <div class="w-32 bg-slate-200 rounded-full h-2">
+                                <div id="overall-progress-bar" class="bg-emerald-500 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+                            </div>
+                            <span id="overall-progress-text" class="text-xs font-semibold text-slate-700">0%</span>
+                        </div>
+                    </div>
+                    <div class="h-8 w-[1px] bg-slate-200"></div>
+                    <div class="flex items-center gap-2 bg-slate-100 px-3 py-1.5 rounded-full text-xs text-slate-600 font-medium">
+                        <i data-lucide="book-open" class="w-4 h-4 text-blue-600"></i>
+                        <span id="modules-completed-counter">0 / 0 Completed</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Layout -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col lg:flex-row gap-8">
+        
+        <!-- Left: Filter & Modules Grid -->
+        <div class="flex-grow lg:w-2/3 flex flex-col gap-6">
+            <!-- Portal Welcome Card -->
+            <div class="bg-gradient-to-r from-blue-600 to-indigo-700 rounded-2xl p-6 text-white shadow-xl relative overflow-hidden">
+                <div class="relative z-10">
+                    <span class="bg-blue-500/30 text-blue-100 text-xs font-semibold px-2.5 py-1 rounded-full uppercase tracking-wider">Welcome Students</span>
+                    <h2 class="text-2xl sm:text-3xl font-bold mt-2">Classroom Learning Modules</h2>
+                    <p class="text-blue-100/90 text-sm mt-1 max-w-xl">Access your reading materials, download offline copies, track your completion, and test your knowledge interactively.</p>
+                </div>
+                <!-- Abstract background pattern -->
+                <div class="absolute right-0 bottom-0 top-0 opacity-10 pointer-events-none flex items-center justify-center">
+                    <i data-lucide="library" class="w-64 h-64 -mr-10"></i>
+                </div>
+            </div>
+
+            <!-- Search, Filters, and view controllers -->
+            <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex flex-col md:flex-row gap-4 justify-between items-center">
+                <!-- Search bar -->
+                <div class="relative w-full md:w-72">
+                    <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <i data-lucide="search" class="h-5 w-5 text-slate-400"></i>
+                    </span>
+                    <input type="text" id="search-input" placeholder="Search modules..." class="block w-full pl-10 pr-3 py-2 border border-slate-200 rounded-lg bg-slate-50 placeholder-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all">
+                </div>
+
+                <!-- Category Filters -->
+                <div class="flex gap-2 overflow-x-auto w-full md:w-auto pb-1 md:pb-0 scrollbar-none" id="categories-container">
+                    <button onclick="filterCategory('All')" class="category-btn active px-4 py-1.5 rounded-lg text-sm font-medium transition-all bg-blue-50 text-blue-600 hover:bg-blue-100 whitespace-nowrap">All Topics</button>
+                    <button onclick="filterCategory('Mathematics')" class="category-btn px-4 py-1.5 rounded-lg text-sm font-medium transition-all text-slate-600 hover:bg-slate-100 whitespace-nowrap">Mathematics</button>
+                    <button onclick="filterCategory('Science')" class="category-btn px-4 py-1.5 rounded-lg text-sm font-medium transition-all text-slate-600 hover:bg-slate-100 whitespace-nowrap">Science</button>
+                    <button onclick="filterCategory('History')" class="category-btn px-4 py-1.5 rounded-lg text-sm font-medium transition-all text-slate-600 hover:bg-slate-100 whitespace-nowrap">History</button>
+                    <button onclick="filterCategory('Literature')" class="category-btn px-4 py-1.5 rounded-lg text-sm font-medium transition-all text-slate-600 hover:bg-slate-100 whitespace-nowrap">Literature</button>
+                </div>
+            </div>
+
+            <!-- Modules Grid -->
+            <div id="modules-grid" class="grid sm:grid-cols-2 gap-6">
+                <!-- Card items generated by JS -->
+            </div>
+        </div>
+
+        <!-- Right: Interactive Module Reader Sidebar -->
+        <div class="lg:w-1/3 flex flex-col gap-6">
+            <!-- PDF Viewer Card (Interactive Mode) -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col sticky top-24">
+                <div class="bg-slate-900 text-white p-4 flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="file-text" class="w-5 h-5 text-red-400"></i>
+                        <span class="text-sm font-semibold truncate max-w-[200px]" id="viewer-title">No Module Selected</span>
+                    </div>
+                    <div class="flex items-center gap-1">
+                        <button onclick="downloadFakePDF()" title="Download PDF" class="p-1.5 hover:bg-slate-800 rounded text-slate-300 hover:text-white transition-all">
+                            <i data-lucide="download" class="w-4 h-4"></i>
+                        </button>
+                        <button onclick="printFakePDF()" title="Print Module" class="p-1.5 hover:bg-slate-800 rounded text-slate-300 hover:text-white transition-all">
+                            <i data-lucide="printer" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- PDF Preview Canvas / Page Area -->
+                <div class="bg-slate-700 p-6 flex flex-col items-center justify-center min-h-[350px] relative">
+                    <!-- Page Sheet -->
+                    <div id="pdf-page-sheet" class="bg-white w-full max-w-xs aspect-[3/4] shadow-2xl p-6 flex flex-col justify-between rounded border border-slate-200 relative select-none transform transition-transform duration-300">
+                        <div>
+                            <!-- Header elements of mock PDF -->
+                            <div class="border-b border-slate-200 pb-2 mb-4 flex justify-between items-center">
+                                <span class="text-[10px] uppercase font-bold tracking-widest text-slate-400" id="pdf-header-tag">Module Portal</span>
+                                <span class="text-[9px] text-slate-400" id="pdf-header-subject">Subject</span>
+                            </div>
+                            <!-- Title & Subtitle of PDF -->
+                            <h3 class="text-base font-bold text-slate-800 leading-snug" id="pdf-body-title">Select a module from the left list to open.</h3>
+                            <p class="text-xs text-slate-500 mt-2 italic font-serif leading-relaxed" id="pdf-body-description">Interactive reading helper will show pages of summary, definitions, and sample equations instantly inside this widget!</p>
+
+                            <!-- PDF content area -->
+                            <div class="mt-4 border-t border-dashed border-slate-200 pt-3 text-slate-700 text-xs font-serif leading-relaxed space-y-2" id="pdf-interactive-content">
+                                <!-- Dynamic lines of text populate here -->
+                            </div>
+                        </div>
+
+                        <!-- Footer -->
+                        <div class="border-t border-slate-100 pt-2 flex justify-between items-center text-[9px] text-slate-400 font-sans">
+                            <span>EduNexus Interactive PDF</span>
+                            <span id="pdf-page-number">Page 1 of 3</span>
+                        </div>
+                    </div>
+
+                    <!-- Watermark -->
+                    <div class="absolute bottom-2 right-2 text-[10px] text-slate-500/50 flex items-center gap-1 font-mono">
+                        <i data-lucide="eye" class="w-3 h-3"></i> preview simulation
+                    </div>
+                </div>
+
+                <!-- Reader Navigation Controls -->
+                <div class="bg-slate-100 p-3 border-y border-slate-200 flex justify-between items-center">
+                    <button id="prev-page-btn" onclick="changePDFPage(-1)" class="px-3 py-1 bg-white hover:bg-slate-50 border border-slate-200 rounded text-xs font-semibold text-slate-700 flex items-center gap-1 shadow-sm disabled:opacity-50 disabled:cursor-not-allowed">
+                        <i data-lucide="chevron-left" class="w-3 h-3"></i> Prev
+                    </button>
+                    <span class="text-xs text-slate-600 font-medium" id="page-indicator">Select a module</span>
+                    <button id="next-page-btn" onclick="changePDFPage(1)" class="px-3 py-1 bg-white hover:bg-slate-50 border border-slate-200 rounded text-xs font-semibold text-slate-700 flex items-center gap-1 shadow-sm disabled:opacity-50 disabled:cursor-not-allowed">
+                        Next <i data-lucide="chevron-right" class="w-3 h-3"></i>
+                    </button>
+                </div>
+
+                <!-- Custom Interactive Features Accordion -->
+                <div class="p-4 bg-white space-y-4">
+                    <!-- Complete Module Switch -->
+                    <div class="flex items-center justify-between bg-emerald-50 border border-emerald-100 p-3 rounded-xl">
+                        <div>
+                            <span class="text-xs text-emerald-800 font-semibold block">Done Studying?</span>
+                            <span class="text-[11px] text-emerald-600">Mark to add to your grade progress.</span>
+                        </div>
+                        <button id="mark-complete-btn" onclick="toggleCurrentModuleComplete()" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold shadow-sm transition-all flex items-center gap-1.5">
+                            <i data-lucide="check-circle" class="w-4 h-4"></i> Mark Done
+                        </button>
+                    </div>
+
+                    <!-- Quiz Accordion Header -->
+                    <div class="border border-slate-200 rounded-xl overflow-hidden">
+                        <button onclick="toggleSection('quiz-section')" class="w-full bg-slate-50 hover:bg-slate-100 px-4 py-3 flex justify-between items-center text-slate-700 font-medium text-sm transition-all">
+                            <span class="flex items-center gap-2">
+                                <i data-lucide="help-circle" class="w-4 h-4 text-orange-500"></i> Mini Knowledge Quiz
+                            </span>
+                            <i data-lucide="chevron-down" id="quiz-chevron" class="w-4 h-4 transform transition-transform"></i>
+                        </button>
+                        <div id="quiz-section" class="hidden p-4 border-t border-slate-200 space-y-3">
+                            <p class="text-xs text-slate-500 font-medium" id="quiz-question">No active question.</p>
+                            <div class="space-y-2" id="quiz-options">
+                                <!-- Quiz Options Buttons go here -->
+                            </div>
+                            <div id="quiz-feedback" class="hidden text-xs p-2 rounded font-medium"></div>
+                        </div>
+                    </div>
+
+                    <!-- AI Study Assistant Chatbot Accordion Header -->
+                    <div class="border border-slate-200 rounded-xl overflow-hidden">
+                        <button onclick="toggleSection('ai-assistant-section')" class="w-full bg-slate-50 hover:bg-slate-100 px-4 py-3 flex justify-between items-center text-slate-700 font-medium text-sm transition-all">
+                            <span class="flex items-center gap-2">
+                                <i data-lucide="sparkles" class="w-4 h-4 text-purple-600"></i> AI Study Helper
+                            </span>
+                            <i data-lucide="chevron-down" id="ai-chevron" class="w-4 h-4 transform transition-transform"></i>
+                        </button>
+                        <div id="ai-assistant-section" class="hidden p-4 border-t border-slate-200 space-y-3">
+                            <div class="h-36 overflow-y-auto space-y-2 p-2 bg-slate-50 rounded-lg text-xs" id="chat-messages">
+                                <div class="text-slate-500 italic">Select a module, then ask our AI helper about the concepts!</div>
+                            </div>
+                            <div class="flex gap-2">
+                                <input type="text" id="chat-input" placeholder="Ask a question..." class="flex-grow text-xs border border-slate-200 rounded px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-purple-600">
+                                <button onclick="sendChatMessage()" class="bg-purple-600 hover:bg-purple-700 text-white px-3 py-1.5 rounded text-xs font-semibold flex items-center justify-center">
+                                    <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Custom Notification Toast -->
+    <div id="toast-notification" class="fixed bottom-5 right-5 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-2xl z-50 transform translate-y-20 opacity-0 transition-all duration-300 flex items-center gap-3">
+        <span class="text-emerald-400"><i data-lucide="check-circle-2" class="w-5 h-5"></i></span>
+        <span class="text-sm font-medium" id="toast-text">Success message</span>
+    </div>
+
+    <!-- Hidden Printable Frame Area -->
+    <iframe id="print-frame" style="display:none;"></iframe>
+
+    <script>
+        // --- DATASET OF MOCK PDF LESSON MODULES ---
+        const moduleDatabase = [
+            {
+                id: 1,
+                title: "Introduction to Calculus (Limits & Continuity)",
+                subject: "Mathematics",
+                week: "Week 1-2",
+                difficulty: "Intermediate",
+                downloads: "142",
+                estimatedRead: "15 min",
+                coverColor: "from-blue-500 to-indigo-600",
+                description: "Fundamental principles of differentiation and concepts of limit properties.",
+                pdfPages: [
+                    {
+                        tag: "LIMIT PROPERTIES",
+                        content: `
+                            <p class="font-semibold mb-1">Concept of limits:</p>
+                            <p class="text-slate-600 text-[11px]">A limit is the value that a function 'approaches' as the input approaches some value.</p>
+                            <p class="font-mono bg-slate-100 p-1 rounded my-1 text-center font-bold text-[11px]">lim (x → c) f(x) = L</p>
+                            <p class="text-slate-600 text-[11px] mt-1">This signifies that f(x) can be made as close to L as desired by making x sufficiently close to c.</p>
+                        `
+                    },
+                    {
+                        tag: "CONTINUITY RULES",
+                        content: `
+                            <p class="font-semibold mb-1">The 3 Conditions of Continuity:</p>
+                            <p class="text-slate-600 text-[11px]">A function f(x) is continuous at point x = c if and only if:</p>
+                            <ol class="list-decimal pl-4 mt-1 text-[11px] text-slate-600 space-y-1">
+                                <li>f(c) is defined (exists).</li>
+                                <li>lim (x → c) f(x) exists.</li>
+                                <li>lim (x → c) f(x) = f(c).</li>
+                            </ol>
+                        `
+                    },
+                    {
+                        tag: "PRACTICE FORMULAS",
+                        content: `
+                            <p class="font-semibold mb-1">Key Limit Formula Checklist:</p>
+                            <ul class="list-disc pl-4 text-slate-600 text-[11px] space-y-1">
+                                <li>lim (x → 0) [sin(x) / x] = 1</li>
+                                <li>lim (x → 0) [(1 - cos(x)) / x] = 0</li>
+                                <li>Derivative formula: f'(x) = lim(h→0) [f(x+h) - f(x)] / h</li>
+                            </ul>
+                        `
+                    }
+                ],
+                quiz: {
+                    question: "What is the result of lim (x → 0) [sin(x) / x] ?",
+                    options: ["0", "1", "Infinity", "Undefined"],
+                    answer: "1"
+                },
+                aiResponses: {
+                    "limit": "A limit tells us what value a function approaches as we get closer and closer to a certain point, even if the function has a hole right there!",
+                    "continuity": "A function is continuous if you can draw its graph without ever lifting your pencil off the paper. No breaks, jumps, or holes!",
+                    "formula": "The primary limit theorem is that the limit of a sum is the sum of the limits: lim(f + g) = lim(f) + lim(g)."
+                }
+            },
+            {
+                id: 2,
+                title: "Newtonian Physics & Laws of Thermodynamics",
+                subject: "Science",
+                week: "Week 3",
+                difficulty: "Advanced",
+                downloads: "98",
+                estimatedRead: "20 min",
+                coverColor: "from-emerald-500 to-teal-600",
+                description: "Deep dive into motion, force fields, inertia, enthalpy and energy equations.",
+                pdfPages: [
+                    {
+                        tag: "NEWTON'S LAWS",
+                        content: `
+                            <p class="font-semibold mb-1">Three Classical Laws of Motion:</p>
+                            <p class="text-slate-600 text-[11px] mt-1"><b>1st Law:</b> An object remains at rest or in uniform motion unless acted on by an external net force.</p>
+                            <p class="text-slate-600 text-[11px] mt-1"><b>2nd Law:</b> F = ma (Force = Mass × Acceleration).</p>
+                            <p class="text-slate-600 text-[11px] mt-1"><b>3rd Law:</b> For every action, there is an equal and opposite reaction.</p>
+                        `
+                    },
+                    {
+                        tag: "FIRST THERMODYNAMIC LAW",
+                        content: `
+                            <p class="font-semibold mb-1">Conservation of Energy:</p>
+                            <p class="text-slate-600 text-[11px]">Energy can neither be created nor destroyed; it can only change form.</p>
+                            <p class="font-mono bg-slate-100 p-1 rounded my-1 text-center font-bold text-[11px]">ΔU = Q - W</p>
+                            <p class="text-slate-600 text-[11px] mt-1">Where ΔU is internal energy change, Q is heat added, and W is work done by system.</p>
+                        `
+                    },
+                    {
+                        tag: "ENTROPY & ZERO LAW",
+                        content: `
+                            <p class="font-semibold mb-1">The Second & Third Laws:</p>
+                            <p class="text-slate-600 text-[11px]"><b>Second Law:</b> The total entropy of an isolated system always increases over time.</p>
+                            <p class="text-slate-600 text-[11px] mt-1"><b>Third Law:</b> As the temperature of a system approaches absolute zero (0 K), the entropy approaches a constant minimum value.</p>
+                        `
+                    }
+                ],
+                quiz: {
+                    question: "Which thermodynamic variable remains constant in an isolated adiabatic process with no heat flow?",
+                    options: ["Temperature", "Volume", "Entropy", "Enthalpy"],
+                    answer: "Entropy"
+                },
+                aiResponses: {
+                    "entropy": "Entropy is essentially a measure of randomness or disorder in a system. The universe naturally favors high disorder!",
+                    "adiabatic": "An adiabatic process is a process in which no heat transfers into or out of the system. (Q = 0).",
+                    "laws": "Newton's second law is F = ma, while the first law is inertia, and the third is equal/opposite reactions."
+                }
+            },
+            {
+                id: 3,
+                title: "The Roman Empire: Rise, Governance & Fall",
+                subject: "History",
+                week: "Week 4",
+                difficulty: "Beginner",
+                downloads: "210",
+                estimatedRead: "12 min",
+                coverColor: "from-amber-500 to-rose-600",
+                description: "An in-depth look at Rome's Senate, military conquests, and final societal decay.",
+                pdfPages: [
+                    {
+                        tag: "ROME'S ORIGIN",
+                        content: `
+                            <p class="font-semibold mb-1">From Republic to Empire:</p>
+                            <p class="text-slate-600 text-[11px]">Rome transitioned from a republican structure to an autocracy after Julius Caesar crossed the Rubicon and Octavian became Augustus in 27 BC.</p>
+                            <p class="text-slate-600 text-[11px] mt-2">Augustus initiated the <i>Pax Romana</i>, a 200-year era of relative peace and cultural boom.</p>
+                        `
+                    },
+                    {
+                        tag: "EXPANSION & LAW",
+                        content: `
+                            <p class="font-semibold mb-1">Administrative Marvels:</p>
+                            <p class="text-slate-600 text-[11px]">Rome survived by building complex aqueducts, structured cobblestone roads, and implementing the Twelve Tables (codified laws) that inspired modern legal codes.</p>
+                            <p class="text-slate-600 text-[11px] mt-2">Their architecture was revolutionary due to the invention of durable volcanic ash concrete.</p>
+                        `
+                    },
+                    {
+                        tag: "THE CRISIS & COLLAPSE",
+                        content: `
+                            <p class="font-semibold mb-1">Factors of Decline:</p>
+                            <p class="text-slate-600 text-[11px]">The fall of the Western Roman Empire in 476 AD is historically attributed to:</p>
+                            <ul class="list-disc pl-4 text-slate-600 text-[11px] mt-1 space-y-1">
+                                <li>Invasions by Germanic Tribes.</li>
+                                <li>Severe economic inflation and debt.</li>
+                                <li>Overexpansion and division into Eastern/Western segments.</li>
+                            </ul>
+                        `
+                    }
+                ],
+                quiz: {
+                    question: "Who was the first formal Emperor of the Roman Empire?",
+                    options: ["Julius Caesar", "Nero", "Marcus Aurelius", "Augustus"],
+                    answer: "Augustus"
+                },
+                aiResponses: {
+                    "caesar": "Julius Caesar was actually a dictator of the Republic. It was his adopted heir, Octavian (Augustus), who became the official first Emperor.",
+                    "fall": "The Western Empire fell in 476 AD when Romulus Augustulus was deposed, but the Eastern (Byzantine) half lasted until 1453 AD!",
+                    "republic": "A Republic is governed by elected senators. An Empire is ruled supreme by a single sovereign ruler."
+                }
+            },
+            {
+                id: 4,
+                title: "Introduction to Shakespearian Tragedy",
+                subject: "Literature",
+                week: "Week 5",
+                difficulty: "Intermediate",
+                downloads: "76",
+                estimatedRead: "18 min",
+                coverColor: "from-purple-500 to-pink-600",
+                description: "Analyzing theatrical frameworks, tragic flaws (hamartia), and poetic pentameters.",
+                pdfPages: [
+                    {
+                        tag: "WHAT IS TRAGEDY?",
+                        content: `
+                            <p class="font-semibold mb-1">The Shakespearian Formula:</p>
+                            <p class="text-slate-600 text-[11px]">Shakespearian tragedies focus on a high-status noble hero who suffers an ultimate fall due to an internal character defect, known as <b>Hamartia</b>.</p>
+                            <p class="text-slate-600 text-[11px] mt-1">Unlike Classical Greek tragedy, Shakespeare combines tragic moments with comic reliefs (e.g. gravediggers in Hamlet).</p>
+                        `
+                    },
+                    {
+                        tag: "HAMARTIA EXAMPLES",
+                        content: `
+                            <p class="font-semibold mb-1">Famous Hero Tragic Flaws:</p>
+                            <ul class="list-disc pl-4 text-slate-600 text-[11px] space-y-1">
+                                <li><b>Macbeth:</b> Overambition and greed for royalty.</li>
+                                <li><b>Othello:</b> Intense jealousy and insecurity.</li>
+                                <li><b>Hamlet:</b> Paralysis of analysis / extreme procrastination.</li>
+                            </ul>
+                        `
+                    },
+                    {
+                        tag: "IAMBIC PENTAMETER",
+                        content: `
+                            <p class="font-semibold mb-1">The Rythmic Structure:</p>
+                            <p class="text-slate-600 text-[11px]">Written in lines containing five stressed and five unstressed syllables, mimicking a heartbeat sound:</p>
+                            <p class="font-serif italic bg-slate-50 p-2 border-l-2 border-purple-400 my-1 text-[11px] text-slate-700">"To be, or not to be, that is the question..."</p>
+                            <p class="text-slate-600 text-[11px]">da-DUM da-DUM da-DUM da-DUM da-DUM.</p>
+                        `
+                    }
+                ],
+                quiz: {
+                    question: "What is the literary term for the 'tragic flaw' leading to a hero's downfall?",
+                    options: ["Catharsis", "Hubris", "Hamartia", "Soliloquy"],
+                    answer: "Hamartia"
+                },
+                aiResponses: {
+                    "hamartia": "Hamartia is a Greek word meaning 'to err' or 'miss the mark'. It represents the hero's critical blind spot.",
+                    "pentameter": "Iambic Pentameter consists of 10 syllables per line, following an unstressed-stressed alternating rhythm.",
+                    "soliloquy": "A soliloquy is a speech a character gives alone on stage to voice their private thoughts directly to the audience."
+                }
+            }
+        ];
+
+        // --- GLOBAL STATE ---
+        let selectedModule = moduleDatabase[0];
+        let currentViewerPage = 0; // index of pages array
+        let completedModules = JSON.parse(localStorage.getItem('completed_modules')) || [];
+        let currentCategory = "All";
+        let searchQuery = "";
+
+        // --- INITIALIZATION ---
+        window.addEventListener('DOMContentLoaded', () => {
+            renderCategories();
+            renderModules();
+            loadModuleIntoViewer(selectedModule.id);
+            updateGlobalStats();
+            lucide.createIcons();
+        });
+
+        // --- RENDER FUNCTIONS ---
+        
+        function renderCategories() {
+            // Setup additional buttons if you ever expand. Handled statically in HTML mostly, but helps manage state styles.
+            updateCategoryButtonStyles();
+        }
+
+        function renderModules() {
+            const grid = document.getElementById('modules-grid');
+            grid.innerHTML = '';
+
+            const filtered = moduleDatabase.filter(mod => {
+                const matchesCategory = (currentCategory === "All" || mod.subject === currentCategory);
+                const matchesSearch = mod.title.toLowerCase().includes(searchQuery.toLowerCase()) || 
+                                     mod.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                                     mod.subject.toLowerCase().includes(searchQuery.toLowerCase());
+                return matchesCategory && matchesSearch;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-2 bg-white rounded-xl p-8 text-center border border-slate-200">
+                        <i data-lucide="folder-search" class="w-12 h-12 text-slate-300 mx-auto mb-3"></i>
+                        <h4 class="text-slate-700 font-bold">No modules found</h4>
+                        <p class="text-slate-400 text-xs mt-1">Try modifying your filters or search keywords.</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            filtered.forEach(mod => {
+                const isCompleted = completedModules.includes(mod.id);
+                const isCurrent = selectedModule && selectedModule.id === mod.id;
+                
+                const card = document.createElement('div');
+                card.className = `bg-white rounded-xl border transition-all duration-300 overflow-hidden cursor-pointer hover:shadow-md ${
+                    isCurrent ? 'ring-2 ring-blue-500 border-transparent shadow-lg shadow-blue-50' : 'border-slate-200'
+                }`;
+                card.onclick = () => loadModuleIntoViewer(mod.id);
+
+                card.innerHTML = `
+                    <div class="p-5 flex flex-col justify-between h-full space-y-4">
+                        <div>
+                            <!-- Header Info -->
+                            <div class="flex justify-between items-center mb-3">
+                                <span class="text-xs font-semibold px-2.5 py-1 rounded-md bg-slate-100 text-slate-700">${mod.subject}</span>
+                                <span class="text-xs text-slate-400 flex items-center gap-1">
+                                    <i data-lucide="clock" class="w-3.5 h-3.5"></i> ${mod.estimatedRead}
+                                </span>
+                            </div>
+
+                            <!-- Title -->
+                            <h3 class="text-base font-bold text-slate-800 line-clamp-2 hover:text-blue-600 transition-colors">${mod.title}</h3>
+                            <p class="text-xs text-slate-500 mt-2 line-clamp-2">${mod.description}</p>
+                        </div>
+
+                        <!-- Footer Stats -->
+                        <div class="pt-4 border-t border-slate-100 flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <span class="text-[11px] text-slate-500 font-medium flex items-center gap-1">
+                                    <i data-lucide="download" class="w-3.5 h-3.5"></i> ${mod.downloads} dls
+                                </span>
+                                <span class="text-[11px] font-semibold text-slate-600 bg-slate-50 px-2 py-0.5 rounded border border-slate-200">
+                                    ${mod.week}
+                                </span>
+                            </div>
+
+                            <!-- Action/Status -->
+                            <div class="flex items-center gap-2">
+                                ${isCompleted ? `
+                                    <span class="text-emerald-600 text-xs font-semibold flex items-center gap-1" title="Marked as completed">
+                                        <i data-lucide="check-circle" class="w-4 h-4"></i> Completed
+                                    </span>
+                                ` : `
+                                    <span class="text-blue-600 text-xs font-semibold flex items-center gap-1 group">
+                                        Open Module <i data-lucide="arrow-right" class="w-3.5 h-3.5 transform group-hover:translate-x-1 transition-transform"></i>
+                                    </span>
+                                `}
+                            </div>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+            lucide.createIcons();
+        }
+
+        // --- FILTER ACTION HANDLERS ---
+        function filterCategory(cat) {
+            currentCategory = cat;
+            updateCategoryButtonStyles();
+            renderModules();
+        }
+
+        function updateCategoryButtonStyles() {
+            const buttons = document.querySelectorAll('#categories-container button');
+            buttons.forEach(btn => {
+                const btnText = btn.textContent.trim();
+                const isSelected = (currentCategory === "All" && btnText === "All Topics") || btnText === currentCategory;
+                
+                if (isSelected) {
+                    btn.className = "category-btn px-4 py-1.5 rounded-lg text-sm font-medium transition-all bg-blue-600 text-white shadow-sm whitespace-nowrap";
+                } else {
+                    btn.className = "category-btn px-4 py-1.5 rounded-lg text-sm font-medium transition-all text-slate-600 hover:bg-slate-100 whitespace-nowrap";
+                }
+            });
+        }
+
+        // Real-time Search input binding
+        document.getElementById('search-input').addEventListener('input', (e) => {
+            searchQuery = e.target.value;
+            renderModules();
+        });
+
+        // --- INTERACTIVE PDF SIMULATION LOGIC ---
+        function loadModuleIntoViewer(modId) {
+            const mod = moduleDatabase.find(m => m.id === modId);
+            if (!mod) return;
+
+            selectedModule = mod;
+            currentViewerPage = 0;
+
+            // Re-render modules to reflect active state highlights
+            renderModules();
+
+            // Setup Reader Elements
+            document.getElementById('viewer-title').innerText = mod.title;
+            updatePDFSheetContent();
+            setupQuiz();
+            resetAIChat();
+            updateCompleteButtonState();
+        }
+
+        function updatePDFSheetContent() {
+            if (!selectedModule) return;
+
+            const currentPageData = selectedModule.pdfPages[currentViewerPage];
+            
+            // Header elements
+            document.getElementById('pdf-header-tag').innerText = currentPageData.tag;
+            document.getElementById('pdf-header-subject').innerText = selectedModule.subject;
+
+            // Page content body
+            document.getElementById('pdf-body-title').innerText = selectedModule.title;
+            document.getElementById('pdf-interactive-content').innerHTML = currentPageData.content;
+            document.getElementById('pdf-body-description').style.display = 'none'; // hide tutorial description
+
+            // Bottom numbers
+            const totalPages = selectedModule.pdfPages.length;
+            document.getElementById('pdf-page-number').innerText = `Page ${currentViewerPage + 1} of ${totalPages}`;
+            document.getElementById('page-indicator').innerText = `Page ${currentViewerPage + 1} of ${totalPages}`;
+
+            // Button controls state
+            document.getElementById('prev-page-btn').disabled = (currentViewerPage === 0);
+            document.getElementById('next-page-btn').disabled = (currentViewerPage === totalPages - 1);
+        }
+
+        function changePDFPage(direction) {
+            const newPage = currentViewerPage + direction;
+            if (newPage >= 0 && newPage < selectedModule.pdfPages.length) {
+                // Add tiny page flip effect
+                const sheet = document.getElementById('pdf-page-sheet');
+                sheet.classList.add('scale-95', 'opacity-80');
+                
+                setTimeout(() => {
+                    currentViewerPage = newPage;
+                    updatePDFSheetContent();
+                    sheet.classList.remove('scale-95', 'opacity-80');
+                }, 150);
+            }
+        }
+
+        // --- PROGRESS SYSTEM ---
+        function toggleCurrentModuleComplete() {
+            if (!selectedModule) return;
+
+            const index = completedModules.indexOf(selectedModule.id);
+            if (index > -1) {
+                // Remove
+                completedModules.splice(index, 1);
+                showToast("Removed module from your progress list.");
+            } else {
+                // Add
+                completedModules.push(selectedModule.id);
+                showToast(`Congratulations! Module "${selectedModule.title.substring(0, 20)}..." marked completed.`);
+            }
+
+            // Sync with local storage
+            localStorage.setItem('completed_modules', JSON.stringify(completedModules));
+            
+            updateGlobalStats();
+            renderModules();
+            updateCompleteButtonState();
+        }
+
+        function updateCompleteButtonState() {
+            const btn = document.getElementById('mark-complete-btn');
+            const isCompleted = completedModules.includes(selectedModule.id);
+
+            if (isCompleted) {
+                btn.className = "px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded-lg text-xs font-semibold shadow-sm transition-all flex items-center gap-1.5";
+                btn.innerHTML = `<i data-lucide="x-circle" class="w-4 h-4"></i> Undo Progress`;
+            } else {
+                btn.className = "px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold shadow-sm transition-all flex items-center gap-1.5";
+                btn.innerHTML = `<i data-lucide="check-circle" class="w-4 h-4"></i> Mark Done`;
+            }
+            lucide.createIcons();
+        }
+
+        function updateGlobalStats() {
+            const total = moduleDatabase.length;
+            const completed = completedModules.filter(id => moduleDatabase.some(m => m.id === id)).length;
+            const percentage = total > 0 ? Math.round((completed / total) * 100) : 0;
+
+            document.getElementById('overall-progress-bar').style.width = `${percentage}%`;
+            document.getElementById('overall-progress-text').innerText = `${percentage}%`;
+            document.getElementById('modules-completed-counter').innerText = `${completed} / ${total} Completed`;
+        }
+
+        // --- MOCK MODULE KNOWLEDGE QUIZ ---
+        function setupQuiz() {
+            const quizData = selectedModule.quiz;
+            const qText = document.getElementById('quiz-question');
+            const oContainer = document.getElementById('quiz-options');
+            const feedback = document.getElementById('quiz-feedback');
+
+            feedback.className = "hidden text-xs p-2 rounded font-medium";
+            feedback.innerText = '';
+
+            if (!quizData) {
+                qText.innerText = "No quick quiz available for this topic.";
+                oContainer.innerHTML = '';
+                return;
+            }
+
+            qText.innerText = quizData.question;
+            oContainer.innerHTML = '';
+
+            quizData.options.forEach(opt => {
+                const optBtn = document.createElement('button');
+                optBtn.className = "w-full text-left px-3 py-2 border border-slate-200 rounded-lg text-xs hover:bg-slate-50 hover:border-slate-300 font-medium transition-all flex justify-between items-center";
+                optBtn.innerHTML = `<span>${opt}</span><i data-lucide="circle" class="w-3.5 h-3.5 text-slate-300"></i>`;
+                optBtn.onclick = () => submitQuizAnswer(opt, optBtn, quizData.answer);
+                oContainer.appendChild(optBtn);
+            });
+            lucide.createIcons();
+        }
+
+        function submitQuizAnswer(selectedOption, buttonElement, correctAnswer) {
+            const feedback = document.getElementById('quiz-feedback');
+            const allOptionButtons = document.querySelectorAll('#quiz-options button');
+            
+            // Disable all option buttons to prevent re-answering
+            allOptionButtons.forEach(btn => btn.disabled = true);
+
+            if (selectedOption === correctAnswer) {
+                feedback.className = "text-xs p-2 rounded font-medium bg-emerald-50 text-emerald-800 border border-emerald-200";
+                feedback.innerHTML = `<i data-lucide="sparkles" class="w-3.5 h-3.5 inline mr-1"></i> Correct! Excellent job checking your notes.`;
+                buttonElement.className = "w-full text-left px-3 py-2 border border-emerald-300 bg-emerald-50 text-emerald-900 rounded-lg text-xs font-semibold flex justify-between items-center";
+                buttonElement.innerHTML = `<span>${selectedOption}</span><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600"></i>`;
+            } else {
+                feedback.className = "text-xs p-2 rounded font-medium bg-rose-50 text-rose-800 border border-rose-200";
+                feedback.innerHTML = `<i data-lucide="alert-circle" class="w-3.5 h-3.5 inline mr-1"></i> Incorrect. Review this module and try again!`;
+                buttonElement.className = "w-full text-left px-3 py-2 border border-rose-300 bg-rose-50 text-rose-900 rounded-lg text-xs font-semibold flex justify-between items-center";
+                buttonElement.innerHTML = `<span>${selectedOption}</span><i data-lucide="x-circle" class="w-4 h-4 text-rose-600"></i>`;
+            }
+            feedback.classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        // --- GEMINI STUDY HELPER CHATBOT ---
+        function resetAIChat() {
+            const chatMessages = document.getElementById('chat-messages');
+            chatMessages.innerHTML = `
+                <div class="bg-blue-50 text-blue-800 p-2.5 rounded-lg mb-2">
+                    <b>AI Assistant:</b> Hi there! Ask me any questions about <i>"${selectedModule.title}"</i>. 
+                    <br><span class="opacity-75">Try asking: <b>What is a limit?</b> or <b>Tell me key formulas.</b></span>
+                </div>
+            `;
+        }
+
+        function sendChatMessage() {
+            const input = document.getElementById('chat-input');
+            const text = input.value.trim();
+            if (!text) return;
+
+            const chatMessages = document.getElementById('chat-messages');
+
+            // Append Student Message
+            const userMsg = document.createElement('div');
+            userMsg.className = "bg-slate-100 text-slate-800 p-2.5 rounded-lg mb-2 text-right";
+            userMsg.innerHTML = `<b>You:</b> ${text}`;
+            chatMessages.appendChild(userMsg);
+            
+            input.value = '';
+
+            // Simulate Think & Reply
+            const botMsg = document.createElement('div');
+            botMsg.className = "bg-purple-50 text-purple-900 p-2.5 rounded-lg mb-2 italic";
+            botMsg.innerHTML = "Thinking...";
+            chatMessages.appendChild(botMsg);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+
+            setTimeout(() => {
+                let matchedAnswer = "I'm not completely sure about that specific detail. Try studying the main pages of this module or consulting with your class tutor!";
+                
+                // Simple keyword matching from module database's ai responses
+                const lowercaseText = text.toLowerCase();
+                for (let key in selectedModule.aiResponses) {
+                    if (lowercaseText.includes(key)) {
+                        matchedAnswer = selectedModule.aiResponses[key];
+                        break;
+                    }
+                }
+
+                botMsg.className = "bg-purple-50 text-purple-900 p-2.5 rounded-lg mb-2";
+                botMsg.innerHTML = `<b>AI Helper:</b> ${matchedAnswer}`;
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }, 800);
+        }
+
+        // Accordion panels toggling
+        function toggleSection(sectionId) {
+            const element = document.getElementById(sectionId);
+            const chevron = document.getElementById(sectionId === 'quiz-section' ? 'quiz-chevron' : 'ai-chevron');
+            
+            if (element.classList.contains('hidden')) {
+                element.classList.remove('hidden');
+                chevron.classList.add('rotate-180');
+            } else {
+                element.classList.add('hidden');
+                chevron.classList.remove('rotate-180');
+            }
+        }
+
+        // --- SIMULATED UTILITY INTERACTIONS (Print / Download) ---
+        function showToast(message) {
+            const toast = document.getElementById('toast-notification');
+            document.getElementById('toast-text').innerText = message;
+            
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+                toast.classList.remove('translate-y-0', 'opacity-100');
+            }, 3500);
+        }
+
+        function downloadFakePDF() {
+            if (!selectedModule) return;
+            showToast(`Generating document & downloading "${selectedModule.title}.pdf"...`);
+            
+            // Build dynamic text format for plain download simulation
+            let content = `====================================================\n`;
+            content += `         EDUNEXUS ONLINE CLASSROOM LIBRARY          \n`;
+            content += `====================================================\n\n`;
+            content += `MODULE: ${selectedModule.title}\n`;
+            content += `SUBJECT: ${selectedModule.subject} | WEEK: ${selectedModule.week}\n\n`;
+            content += `------------------ STUDY DOCUMENT ------------------\n\n`;
+            
+            selectedModule.pdfPages.forEach((page, index) => {
+                content += `[Page ${index + 1} - ${page.tag}]\n`;
+                // Simple stripping of HTML tags for download content
+                let plainText = page.content.replace(/<[^>]*>/g, '').trim();
+                content += `${plainText}\n\n`;
+            });
+            
+            content += `----------------------------------------------------\n`;
+            content += `End of simulated classroom PDF file.\n`;
+
+            const blob = new Blob([content], { type: 'text/plain' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `${selectedModule.title.replace(/[^a-z0-9]/gi, '_').toLowerCase()}.pdf`;
+            link.click();
+            URL.revokeObjectURL(link.href);
+        }
+
+        function printFakePDF() {
+            if (!selectedModule) return;
+            
+            const printFrame = document.getElementById('print-frame');
+            let docHtml = `
+                <html>
+                <head>
+                    <title>Print - ${selectedModule.title}</title>
+                    <style>
+                        body { font-family: 'Times New Roman', serif; padding: 40px; color: #111; line-height: 1.6; }
+                        h1 { font-family: Arial, sans-serif; border-bottom: 2px solid #333; padding-bottom: 10px; }
+                        .meta { margin-bottom: 30px; font-style: italic; color: #555; }
+                        .page-block { page-break-after: always; margin-bottom: 40px; padding: 20px; border: 1px solid #ddd; }
+                        .tag { text-transform: uppercase; font-size: 11px; font-weight: bold; color: #777; letter-spacing: 1px; }
+                    </style>
+                </head>
+                <body>
+                    <h1>${selectedModule.title}</h1>
+                    <div class="meta">Subject: ${selectedModule.subject} | Study Duration: ${selectedModule.estimatedRead} | ${selectedModule.week}</div>
+            `;
+
+            selectedModule.pdfPages.forEach((p, idx) => {
+                docHtml += `
+                    <div class="page-block">
+                        <div class="tag">Page ${idx + 1}: ${p.tag}</div>
+                        <div style="margin-top: 15px;">${p.content}</div>
+                    </div>
+                `;
+            });
+
+            docHtml += `</body></html>`;
+
+            const frameDoc = printFrame.contentWindow || printFrame.contentDocument.document || printFrame.contentDocument;
+            frameDoc.document.open();
+            frameDoc.document.write(docHtml);
+            frameDoc.document.close();
+
+            setTimeout(() => {
+                printFrame.contentWindow.focus();
+                printFrame.contentWindow.print();
+            }, 500);
+        }
+    </script>
+</body>
+</html>
